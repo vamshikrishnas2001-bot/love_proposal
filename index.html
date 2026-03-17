@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Siri 💕</title>
+
+<style>
+body {
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    text-align:center;
+    background: linear-gradient(to top, #ff758c, #ff7eb3);
+    color:white;
+    overflow:hidden;
+}
+
+/* screens */
+.screen {
+    display:none;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    padding:20px;
+}
+.active { display:flex; }
+
+/* button */
+button {
+    padding:14px 25px;
+    margin:10px;
+    border:none;
+    border-radius:30px;
+    background:#ff4d6d;
+    color:white;
+    font-size:16px;
+}
+
+/* canvas */
+.mosaic-container {
+    width:280px;
+    height:280px;
+    margin-top:20px;
+}
+
+canvas {
+    width:100%;
+    height:100%;
+    border-radius:20px;
+}
+
+/* typing */
+#typing {
+    margin-top:15px;
+    min-height:40px;
+}
+
+/* hearts */
+.heart {
+    position:absolute;
+    font-size:24px;
+    animation: float 5s linear infinite;
+}
+
+@keyframes float {
+    from { transform:translateY(100vh); opacity:1; }
+    to { transform:translateY(-10vh); opacity:0; }
+}
+
+/* NO button */
+#noBtn {
+    position:absolute;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SCREEN 1 -->
+<div class="screen active" id="s1">
+    <h2>Hey Siri 💕</h2>
+    <p>I made something special for you...</p>
+    <button onclick="next(2)">Start 💌</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen" id="s2">
+    <h3>🔐 Enter our date</h3>
+    <input id="code" placeholder="23012026">
+    <button onclick="check()">Unlock</button>
+    <p id="err"></p>
+</div>
+
+<!-- SCREEN 3 MOSAIC -->
+<div class="screen" id="s3">
+    <h3>Our Memory 💖</h3>
+
+    <div class="mosaic-container">
+        <canvas id="mosaic"></canvas>
+    </div>
+
+    <div id="typing"></div>
+
+    <button onclick="next(4)">Next ➡️</button>
+</div>
+
+<!-- SCREEN 4 FINAL -->
+<div class="screen" id="s4">
+    <h2>I LOVE YOU SIRI 💕</h2>
+    <p>Will you be mine forever? 💍</p>
+
+    <button onclick="yes()">YES 💖</button>
+    <button id="noBtn">NO 😜</button>
+</div>
+
+<script>
+let current = 1;
+
+function next(n){
+    document.getElementById("s"+current).classList.remove("active");
+    document.getElementById("s"+n).classList.add("active");
+    current = n;
+
+    if(n===3){
+        generateMosaic();
+        typeText();
+    }
+}
+
+/* PASSWORD */
+function check(){
+    if(document.getElementById("code").value === "23012026"){
+        next(3);
+    } else {
+        document.getElementById("err").innerText = "Wrong 😜 try again";
+    }
+}
+
+/* 🔥 TEXT MOSAIC LIKE YOUR IMAGE */
+function generateMosaic(){
+    const canvas = document.getElementById("mosaic");
+    const ctx = canvas.getContext("2d");
+
+    const img = new Image();
+    img.src = "photo.jpg"; // ✅ FINAL PATH
+
+    img.onload = function () {
+        canvas.width = 280;
+        canvas.height = 280;
+
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let text = "I LOVE U SIRI ";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+
+        for (let y = 15; y < canvas.height; y += 18) {
+            for (let x = 20; x < canvas.width; x += 80) {
+
+                let pixel = ctx.getImageData(x, y, 1, 1).data;
+
+                let r = pixel[0];
+                let g = pixel[1];
+                let b = pixel[2];
+
+                ctx.fillStyle = `rgba(${r},${g},${b},0.85)`;
+                ctx.fillText(text, x, y);
+            }
+        }
+
+        // slight dark overlay for contrast
+        ctx.fillStyle = "rgba(0,0,0,0.2)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+}
+
+/* TYPING */
+let textMsg = "From 23 Jan 2026... you became my happiness 💖";
+let i = 0;
+
+function typeText(){
+    let speed = setInterval(()=>{
+        document.getElementById("typing").innerHTML += textMsg[i];
+        i++;
+        if(i >= textMsg.length) clearInterval(speed);
+    },50);
+}
+
+/* HEARTS */
+setInterval(()=>{
+    let h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = "❤️";
+    h.style.left = Math.random()*100 + "vw";
+    document.body.appendChild(h);
+
+    setTimeout(()=>h.remove(),5000);
+},400);
+
+/* NO BUTTON ESCAPE */
+let no = document.getElementById("noBtn");
+
+let texts = ["No 😜", "Are you sure? 😏", "Think again 💕", "Click YES 😄"];
+let t = 0;
+
+function moveButton(){
+    no.style.left = Math.random()*70 + "vw";
+    no.style.top = Math.random()*70 + "vh";
+    no.innerText = texts[t++ % texts.length];
+}
+
+no.addEventListener("touchstart", (e)=>{
+    e.preventDefault();
+    moveButton();
+});
+
+no.addEventListener("mouseover", moveButton);
+
+setInterval(moveButton, 1200);
+
+/* YES */
+function yes(){
+    alert("She said YES 💕");
+}
+</script>
+
+</body>
+</html>
